@@ -35,6 +35,8 @@ export default function RecipeScreen() {
 
   const [name, setName] = useState('');
 
+  const [nameError, setNameError] = useState(false);
+
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
 
   const [ingredientPortions, setIngredientPortions] = useState<{
@@ -98,8 +100,14 @@ export default function RecipeScreen() {
     });
   };
 
+  const changeName = (newName: string) => {
+    setName(newName);
+    setNameError(false);
+  };
+
   const saveRecipe = async () => {
     if (name.trim() === '') {
+      setNameError(true);
       return;
     }
 
@@ -168,11 +176,23 @@ export default function RecipeScreen() {
       <Text style={styles.label}>Nom de la recette</Text>
 
       <TextInput
-        style={styles.input}
+        style={[
+          styles.input,
+          nameError && styles.inputError,
+        ]}
         placeholder="Ex : Carbonara"
         value={name}
-        onChangeText={setName}
+        onChangeText={changeName}
       />
+
+      {nameError && (
+        <Text
+          style={styles.errorText}
+          accessibilityRole="alert"
+        >
+          Donne un nom à ta recette pour l’enregistrer.
+        </Text>
+      )}
 
       <Text style={styles.label}>Ingrédients</Text>
 
@@ -288,6 +308,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     fontSize: 16,
     marginBottom: 20,
+  },
+
+  inputError: {
+    borderColor: '#C62828',
+    marginBottom: 6,
+  },
+
+  errorText: {
+    color: '#C62828',
+    fontSize: 14,
+    marginBottom: 16,
   },
 
   ingredientsList: {
